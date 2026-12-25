@@ -20,10 +20,12 @@ RUN mkdir -p Public/css && \
 # Stage 2 - Runtime
 FROM swift:6.4-slim
 
-# Ubuntu security updates on top of the Swift release, which can lag the archive
+# Ubuntu security updates on top of the Swift release, which can lag the archive. The slim
+# image ships Canonical's pebble service manager, which mechasqueak never runs; its Go
+# runtime lags the Go security releases, so it is removed.
 RUN apt-get update && \
     apt-get upgrade -y --no-install-recommends && \
-    rm -rf /var/lib/apt/lists/*
+    rm -rf /var/lib/apt/lists/* /usr/bin/pebble
 
 WORKDIR /app
 
