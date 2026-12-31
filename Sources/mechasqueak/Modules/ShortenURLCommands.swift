@@ -27,6 +27,17 @@ import IRCKit
 import Logging
 
 class ShortenURLCommands: IRCBotModule {
+    /// Reads the URL as typed, so `#fragment` and existing `%XX` escapes survive. Only text
+    /// that is not a valid URL (spaces, say) gets percent-encoded.
+    static func shortenTarget(_ text: String) -> URL? {
+        if let url = URL(string: text) {
+            return url
+        }
+        var allowed = CharacterSet.urlQueryAllowed
+        allowed.insert(charactersIn: "#%")
+        return text.addingPercentEncoding(withAllowedCharacters: allowed).flatMap { URL(string: $0) }
+    }
+
     var name: String = "Shorten URL Commands"
     /// URLs too long for one IRC line arrive as several private messages; the command collects them for a second.
     /// Written by the private message listener while the command reads it.
@@ -67,9 +78,7 @@ class ShortenURLCommands: IRCBotModule {
         }
 
         guard
-            let url = URL(
-                string: longUrl.addingPercentEncoding(
-                    withAllowedCharacters: CharacterSet.urlQueryAllowed)!),
+            let url = ShortenURLCommands.shortenTarget(longUrl),
             let scheme = url.scheme?.lowercased(), allowedURLSchemes.contains(scheme)
         else {
             command.message.error(key: "shorten.invalidurl", fromCommand: command)
