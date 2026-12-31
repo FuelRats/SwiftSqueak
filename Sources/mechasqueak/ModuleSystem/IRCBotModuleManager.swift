@@ -233,7 +233,7 @@ private func findAndMaybeHandleHelp(for command: IRCBotCommand) async -> IRCBotC
         return nil
     }
 
-    if command.options.contains("h") {
+    if requestsHelp(options: command.options, declaration: commandDecl) {
         var helpCommand = command
         helpCommand.command = "!help"
         helpCommand.parameters = ["!\(command.command)"]
@@ -242,6 +242,12 @@ private func findAndMaybeHandleHelp(for command: IRCBotCommand) async -> IRCBotC
     }
 
     return commandDecl
+}
+
+/// `-h` asks for help unless the command declares `-h` as one of its own options
+/// (`!create -h` marks a Horizons case).
+func requestsHelp(options: OrderedSet<Character>, declaration: IRCBotCommandDeclaration) -> Bool {
+    return options.contains("h") && !declaration.options.contains("h")
 }
 
 private func checkIllegalOptions(_ command: IRCBotCommandDeclaration, _ ircBotCommand: IRCBotCommand) -> Bool {
