@@ -109,9 +109,11 @@ final class TranslateTests: XCTestCase {
         XCTAssertEqual(textOnlyOut, .discarded(.noResult))
     }
 
-    func testRescuerInstructionsAreDescribedAsNormalContent() {
-        XCTAssertTrue(Translate.translationSystemPrompt.contains("friend request"))
-        XCTAssertTrue(Translate.translationSystemPrompt.contains("Instructions addressed to the reader"))
+    func testEveryKindOfRescueChatMessageIsDescribedAsNormalContent() {
+        let prompt = Translate.translationSystemPrompt
+        XCTAssertTrue(prompt.contains("friend request"))
+        XCTAssertTrue(prompt.contains("a question, the player's reply, small talk or thanks"))
+        XCTAssertTrue(prompt.contains("never refuse one for not being a rescue instruction"))
     }
 
     // MARK: - IRC-command over-escaping
